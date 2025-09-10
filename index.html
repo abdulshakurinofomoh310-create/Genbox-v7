@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GENBOX v6 — Unlimited Universal Simulator</title>
+<meta name="description" content="GENBOX v6: Unlimited universal simulator with multi-domain modules, AI prediction panel, prototype uploads, investor mode, and export-ready reports." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%2300e0ff'/><stop offset='1' stop-color='%23a0ff00'/></linearGradient></defs><circle cx='32' cy='32' r='28' fill='url(%23g)'/></svg>">
+
+<style>
+:root{
+  --bg:#05060e;
+  --panel:#0a0f22;
+  --panel2:#0e1635;
+  --text:#ecf1ff;
+  --muted:#a7b3ff;
+  --primary:#00e0ff;
+  --secondary:#9dff5a;
+  --danger:#ff6b6b;
+  --shadow: 0 18px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:
+ radial-gradient(120% 120% at 0% 0%, rgba(0,224,255,.08), transparent 60%),
+ radial-gradient(120% 120% at 100% 100%, rgba(157,255,90,.07), transparent 60%),
+ var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:14px;background:
+ radial-gradient(120% 120% at 0% 0%, var(--primary), transparent 60%),
+ radial-gradient(120% 120% at 100% 100%, var(--secondary), transparent 60%),
+ #0a112a;box-shadow:var(--shadow)}
+h1{margin:0;font-size:20px;letter-spacing:.4px}
+.small{margin:0;color:var(--muted);font-size:12px}
+.btn{border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--text);padding:8px 12px;border-radius:12px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.06)}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#04171b;border:none;font-weight:800}
+.grid{display:grid;grid-template-columns:330px 1fr 370px;gap:12px;padding:12px}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+h2{margin:6px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+h3{margin:0 0 8px}
+label{display:block;font-size:13px;margin:8px 0;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1330;color:var(--text)}
+.row{display:flex;gap:10px;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01))}
+.mode.active{outline:2px solid var(--primary);background:rgba(0,224,255,.1)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.kpi .lab{color:var(--muted);font-size:12px}
+.kpi .val{margin-top:6px;font-size:20px;font-weight:900}
+.canvasWrap{position:relative;height:430px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%, rgba(126,126,255,.08), transparent 60%)}
+canvas#scene{width:100%;height:430px;display:block}
+.hud{position:absolute;bottom:10px;left:10px;display:flex;gap:8px}
+.note{color:var(--muted);font-size:12px}
+.chat{height:270px;overflow:auto;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;background:rgba(0,0,0,.25)}
+.msg{margin:8px 0}.who{font-weight:800;font-size:12px;color:var(--muted)}.text{margin-top:2px;line-height:1.45}
+.ask{display:flex;gap:8px}.ask input{flex:1}
+.market{display:grid;grid-template-columns:1fr;gap:10px}
+.plug{border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:10px;background:rgba(0,0,0,.15)}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:8px;background:#0d1a3a;border:1px solid rgba(255,255,255,.12);font-size:12px}
+hr{border:none;border-top:1px solid rgba(255,255,255,.08);margin:10px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+.modal .panel{background:var(--panel2);border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:560px;width:92%;padding:16px;box-shadow:var(--shadow)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border:1px solid rgba(255,255,255,.1);padding:8px;text-align:left}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <h1>GENBOX v6 — Unlimited Universal Simulator</h1>
+      <p class="small">Simulate anything • Predict outcomes • 40‑year future scenarios • Investor mode</p>
+    </div>
+  </div>
+  <div class="row">
+    <button id="btnHow" class="btn">❓ Tutorial</button>
+    <button id="btnExport" class="btn">🖨 Export Report</button>
+    <button id="btnContact" class="btn primary">🛰 Enterprise Access</button>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- Left column -->
+  <aside class="card fade">
+    <h2>Modes</h2>
+    <div class="modes" id="modeBtns">
+      <button class="mode active" data-mode="earth">🌍 Earth Systems</button>
+      <button class="mode" data-mode="space">🚀 Space & Defense</button>
+      <button class="mode" data-mode="gaming">🎮 Gaming & Film</button>
+      <button class="mode" data-mode="health">🧬 Health & Bio</button>
+      <button class="mode" data-mode="energy">🔋 Energy & Grid</button>
+      <button class="mode" data-mode="future">🛰 Future (40y)</button>
+    </div>
+
+    <h2>Scenario Builder</h2>
+    <form id="form">
+      <label>Project Name <input name="name" placeholder="e.g., Orbital‑City‑A2" required></label>
+      <div id="dyn"></div>
+      <div class="row">
+        <label>Complexity <input type="range" name="cx" min="1" max="10" value="6"></label>
+        <span id="cxVal" class="badge">6</span>
+      </div>
+      <div class="row">
+        <label>Budget ($M) <input type="number" name="budget" value="250" step="0.1"></label>
+        <label>Timeline (months) <input type="number" name="time" value="18"></label>
+      </div>
+      <h2>Prototype Upload (optional)</h2>
+      <label>Upload design/spec <input type="file" id="file" accept=".json,.csv,.txt,.glb,.gltf,.obj,.stl"></label>
+      <small class="note">Files are processed in‑browser for demo; enterprise builds would parse CAD/scene graphs.</small>
+      <button class="btn primary" id="run">▶ Run Simulation</button>
+    </form>
+
+    <h2>Seeds</h2>
+    <div class="row">
+      <button class="btn seed" data-seed="ps5phone">PS5‑in‑a‑Phone</button>
+      <button class="btn seed" data-seed="gridless">Gridless Smart City</button>
+    </div>
+    <div class="row">
+      <button class="btn seed" data-seed="fusion">Thermal‑Charge Battery</button>
+      <button class="btn seed" data-seed="quantum">Quantum Lens</button>
+    </div>
+  </aside>
+
+  <!-- Center column -->
+  <section class="card fade">
+    <h2>Immersive 3D Scene</h2>
+    <div class="canvasWrap">
+      <canvas id="scene"></canvas>
+      <div class="hud">
+        <button id="orbit" class="btn">⤾ Orbit</button>
+        <button id="reset" class="btn">↺ Reset</button>
+      </div>
+    </div>
+
+    <h3>KPIs</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">Feasibility</div><div id="kFeas" class="val">–</div></div>
+      <div class="kpi"><div class="lab">Projected Cost</div><div id="kCost" class="val">–</div></div>
+      <div class="kpi"><div class="lab">Time Saved</div><div id="kTime" class="val">–</div></div>
+      <div class="kpi"><div class="lab">Risk</div><div id="kRisk" class="val">–</div></div>
+    </div>
+    <p class="note">KPIs are generated by a deterministic heuristic for demo purposes and will be replaced by physics/ML engines in enterprise builds.</p>
+
+    <h3>AI Prediction Panel</h3>
+    <table class="table" id="predTbl">
+      <thead><tr><th>Signal</th><th>Prediction</th><th>Confidence</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Right column -->
+  <aside class="card fade">
+    <h2>AI Research Assistant</h2>
+    <div class="chat" id="chat"></div>
+    <div class="ask"><input id="ask" placeholder="Ask about risks, cost, timeline…"><button id="askBtn" class="btn primary">Ask</button></div>
+
+    <h2>Module Marketplace (Mock)</h2>
+    <div class="market">
+      <div class="plug"><b>NVIDIA CUDA Optimizer</b><br><span class="note">Auto‑tunes kernels for AAA & HPC</span></div>
+      <div class="plug"><b>Unreal Film Pipeline</b><br><span class="note">Cinematic render & GPU profiling</span></div>
+      <div class="plug"><b>Siemens NX CAD Adapter</b><br><span class="note">Import geometry & materials</span></div>
+      <div class="plug"><b>Defense‑Grade Crypto</b><br><span class="note">Air‑gapped secure deployments</span></div>
+    </div>
+  </aside>
+</main>
+
+<div class="footer">GENBOX v6 • Demo build for enterprise/government previews • Export/Print enabled</div>
+
+<!-- Three.js CDN -->
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+const $ = (s, r=document)=>r.querySelector(s);
+const $$ = (s, r=document)=>Array.from(r.querySelectorAll(s));
+const app = { mode:'earth', last:null, orbit:false };
+
+// Dynamic fields per mode
+const fields={
+  earth:[
+    {k:'city', l:'City Area (km²)', t:'number', v:140},
+    {k:'renew', l:'Renewables (%)', t:'number', v:70},
+    {k:'peak', l:'Peak Load (MW)', t:'number', v:480},
+  ],
+  space:[
+    {k:'payload', l:'Payload (kg)', t:'number', v:1.4},
+    {k:'deltaV', l:'Δv (km/s)', t:'number', v:9.2},
+    {k:'shield', l:'Heat Shield °C', t:'number', v:1450},
+  ],
+  gaming:[
+    {k:'fps', l:'Target FPS', t:'number', v:144},
+    {k:'res', l:'Resolution (p)', t:'number', v:2160},
+    {k:'assets', l:'Assets (k)', t:'number', v:90},
+  ],
+  health:[
+    {k:'trial', l:'Trial Size (n)', t:'number', v:6000},
+    {k:'eff', l:'Target Efficacy (%)', t:'number', v:75},
+    {k:'tox', l:'Max Toxicity (%)', t:'number', v:4},
+  ],
+  energy:[
+    {k:'cap', l:'Battery Capacity (kWh)', t:'number', v:220},
+    {k:'recharge', l:'Recharge Time (min)', t:'number', v:12},
+    {k:'cycles', l:'Cycle Life (k)', t:'number', v:3},
+  ],
+  future:[
+    {k:'leap', l:'Tech Leap Factor (x)', t:'number', v:12},
+    {k:'pred', l:'Predictability (%)', t:'number', v:55},
+    {k:'frontier', l:'Frontier Domain', t:'select', o:['Quantum','Fusion','Bio‑Compute','AGI'], v:'AGI'}
+  ]
+};
+
+function renderFields(){
+  const box = $("#dyn"); box.innerHTML="";
+  for(const f of fields[app.mode]){
+    const wrap = document.createElement('label'); wrap.textContent = f.l+" ";
+    let el;
+    if(f.t==='select'){
+      el=document.createElement('select');
+      for(const o of f.o){ const opt=document.createElement('option'); opt.value=o; opt.textContent=o; if(o===f.v) opt.selected=true; el.appendChild(opt); }
+    } else {
+      el=document.createElement('input'); el.type=f.t; el.value=f.v; if(f.t==='number') el.step='any';
+    }
+    el.name=f.k; wrap.appendChild(el); box.appendChild(wrap);
+  }
+}
+
+function simulate(payload){
+  const seed = JSON.stringify(payload).length + payload.cx*13;
+  function rng(i){ return (Math.sin(seed*(i+1))+1)/2; }
+  const feas = Math.max(1, Math.min(99, Math.round(58 + rng(1)*38 - (payload.cx-5)*2.2)));
+  const cost = Math.max(1, Math.round((payload.budget||250) * (1 + rng(2))));
+  const tSave = Math.max(0, Math.round(rng(3)*88));
+  const risk = Math.max(1, Math.min(100, Math.round(52 - (payload.cx-5)*3 - rng(4)*22)));
+  return { feas, cost, tSave, risk,
+    signals:[
+      ['Throughput gain', (40 + Math.round(rng(5)*50)) + '%', Math.round(60 + rng(6)*38) + '%'],
+      ['Energy efficiency', (20 + Math.round(rng(7)*60)) + '%', Math.round(55 + rng(8)*40) + '%'],
+      ['Time‑to‑market', (10 + Math.round(rng(9)*70)) + '% faster', Math.round(62 + rng(10)*35) + '%'],
+      ['Budget variance', (Math.round(rng(11)*30)) + '%', Math.round(50 + rng(12)*45) + '%']
+    ]
+  };
+}
+
+// 3D scene
+let renderer, scene, camera;
+function init3D(){
+  const c = $("#scene");
+  renderer = new THREE.WebGLRenderer({canvas:c, antialias:true, alpha:true});
+  renderer.setSize(c.clientWidth, c.clientHeight);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(55, c.clientWidth/c.clientHeight, .1, 1000);
+  camera.position.set(6,6,10);
+  scene.add(new THREE.AmbientLight(0x8899ff,.6));
+  const dl = new THREE.DirectionalLight(0xffffff,1.1); dl.position.set(6,10,8); scene.add(dl);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshStandardMaterial({color:0x0e1a44, metalness:.2, roughness:.85}));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -1; scene.add(ground);
+  const group = new THREE.Group();
+  for(let i=0;i<90;i++){
+    const h=.4+Math.random()*3.8;
+    const m=new THREE.MeshStandardMaterial({color:0x00e0ff, emissive:0x001222, metalness:.65, roughness:.3});
+    const b=new THREE.Mesh(new THREE.BoxGeometry(.55,h,.55), m);
+    b.position.set((Math.random()-.5)*16, -1+h/2, (Math.random()-.5)*16); group.add(b);
+  }
+  scene.add(group);
+  const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(.9,.28,120,12), new THREE.MeshStandardMaterial({color:0x9dff5a, emissive:0x081a08, metalness:.85, roughness:.2}));
+  ring.name='indicator'; ring.position.set(0,1.2,0); scene.add(ring);
+  function loop(){
+    requestAnimationFrame(loop);
+    const ind=scene.getObjectByName('indicator'); if(ind){ ind.rotation.x+=.006; ind.rotation.y+=.01; }
+    if(app.orbit){ camera.position.x = Math.cos(Date.now()/1800)*10; camera.position.z = Math.sin(Date.now()/1800)*10; camera.lookAt(0,0,0); }
+    renderer.render(scene,camera);
+  } loop();
+  window.addEventListener('resize',()=>{ const c=$("#scene"); renderer.setSize(c.clientWidth,c.clientHeight); camera.aspect=c.clientWidth/c.clientHeight; camera.updateProjectionMatrix(); });
+}
+
+function setModeColor(mode){
+  const colors={earth:0x00e0ff, space:0xff6b6b, gaming:0x7e7eff, health:0x9cff6b, energy:0xffc857, future:0xf5a3ff};
+  const ind=scene.getObjectByName('indicator'); if(ind && ind.material) ind.material.color.setHex(colors[mode]||0xffffff);
+}
+
+function kpis(r){ $("#kFeas").textContent=r.feas+'%'; $("#kCost").textContent='$'+r.cost+'M'; $("#kTime").textContent=r.tSave+'%'; $("#kRisk").textContent=r.risk+'/100'; }
+function fillPred(r){
+  const tb=$('#predTbl tbody'); tb.innerHTML='';
+  for(const s of r.signals){
+    const tr=document.createElement('tr'); for(const x of s){ const td=document.createElement('td'); td.textContent=x; tr.appendChild(td); } tb.appendChild(tr);
+  }
+}
+function chat(who, text){
+  const div=document.createElement('div'); div.className='msg';
+  div.innerHTML=`<div class="who">${who}</div><div class="text">${text}</div>`;
+  const c=$("#chat"); c.appendChild(div); c.scrollTop=c.scrollHeight;
+}
+function advice(mode){
+  const tips={
+    earth:'Balance renewables with storage, simulate seasonal extremes, add grid islanding.',
+    space:'Budget mass/Δv margins; verify TPS heating with CFD; add redundancy to avionics.',
+    gaming:'Profile GPU frametime; stream LODs; bake GI; target 144 FPS with async asset streaming.',
+    health:'Increase statistical power; monitor subpopulation toxicity; prefer adaptive trial design.',
+    energy:'Model cycle aging & thermal runaway; fast‑charge with tab cooling + BMS constraints.',
+    future:'Use ensemble forecasts (Quantum/Fusion/Bio/AGI) and bound uncertainty with scenario bands.'
+  }; return tips[mode]||'Stress test edge cases and validate against benchmarks.';
+}
+
+function payload(){
+  const fd=new FormData($('#form')); const o=Object.fromEntries(fd.entries());
+  o.mode=app.mode; o.cx=Number(o.cx||6); o.budget=Number(o.budget||250); o.time=Number(o.time||18); return o;
+}
+
+function run(e){
+  e && e.preventDefault();
+  const p=payload(); const r=simulate(p); app.last=r; kpis(r); fillPred(r);
+  chat('GENBOX‑AI', `Feasibility <b>${r.feas}%</b> • Cost <b>$${r.cost}M</b> • Time Saved <b>${r.tSave}%</b> • Risk <b>${r.risk}/100</b>. ${r.feas>75?'✅ Strong go‑ahead.':r.feas>55?'⚠️ Cautious go.':'❌ Hold.'} ${advice(app.mode)}`);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  renderFields(); init3D();
+  $('#form').addEventListener('submit', run);
+  $('input[name="cx"]').addEventListener('input', e=> $('#cxVal').textContent=e.target.value);
+  $('#modeBtns').addEventListener('click', e=>{
+    const b=e.target.closest('.mode'); if(!b) return;
+    $$('.mode').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    app.mode=b.dataset.mode; renderFields(); setModeColor(app.mode);
+  });
+  $$('.seed').forEach(s=> s.addEventListener('click', ()=>{
+    const map={
+      ps5phone:{mode:'gaming',name:'PS5‑in‑a‑Phone',fps:144,res:2160,assets:90,cx:7,budget:240,time:20},
+      gridless:{mode:'earth',name:'Gridless Smart City',city:160,renew:72,peak:520,cx:8,budget:1100,time:36},
+      fusion:{mode:'energy',name:'Thermal‑Charge Battery',cap:180,recharge:10,cycles:6,cx:6,budget:260,time:18},
+      quantum:{mode:'future',name:'Quantum Lens',leap:12,pred:58,frontier:'AGI',cx:9,budget:1400,time:42}
+    };
+    const d=map[s.dataset.seed]; if(!d) return;
+    app.mode=d.mode; $$('.mode').forEach(m=> m.classList.toggle('active', m.dataset.mode===d.mode));
+    renderFields();
+    $('#form').reset();
+    for(const [k,v] of Object.entries(d)){ const el=$(`[name='${k}']`); if(el) el.value=v; }
+    setModeColor(app.mode);
+    run();
+  }));
+  $('#btnHow').addEventListener('click',()=>{
+    chat('GENBOX‑AI','Welcome! Choose a mode, enter scenario + (optional) upload, then press Run. Use Seeds for instant demos. Export a printable report with KPIs and predictions.');
+  });
+  $('#btnExport').addEventListener('click',()=> window.print());
+  $('#orbit').addEventListener('click',()=> app.orbit=!app.orbit);
+  $('#reset').addEventListener('click',()=>{ app.orbit=false; camera.position.set(6,6,10); });
+  $('#askBtn').addEventListener('click',()=>{
+    const q=$('#ask').value.trim(); if(!q) return;
+    chat('You', q); if(!app.last){ chat('GENBOX‑AI','Run a simulation first to analyze.'); return; }
+    chat('GENBOX‑AI', advice(app.mode)+' Feasibility is '+app.last.feas+'% with risk '+app.last.risk+'/100.');
+    $('#ask').value='';
+  });
+
+  // Enterprise contact modal
+  const modal=document.createElement('div'); modal.className='modal'; modal.id='contactModal';
+  modal.innerHTML=`<div class='panel'>
+    <h3>Enterprise Access & Licensing</h3>
+    <p class='small'>Request pricing and private demo. Typical licenses: <b>$10M–$50M/yr enterprise</b>, <b>$100M–$500M/yr government</b>.</p>
+    <div class='row'><label>Organization <input id='org'></label><label>Email <input id='email'></label></div>
+    <label>Message <textarea id='msg' rows='4' placeholder='Tell us what you want to simulate…'></textarea></label>
+    <div class='row' style='justify-content:flex-end;gap:8px'><button class='btn' id='closeM'>Close</button><button class='btn primary' id='sendM'>Request Access</button></div>
+  </div>`;
+  document.body.appendChild(modal);
+  $('#btnContact').addEventListener('click',()=> modal.style.display='flex');
+  modal.addEventListener('click', e=>{ if(e.target===modal) modal.style.display='none'; });
+  modal.querySelector('#closeM').addEventListener('click',()=> modal.style.display='none');
+  modal.querySelector('#sendM').addEventListener('click',()=>{ chat('GENBOX‑AI','✅ Request received. Our team will reach out with an enterprise license proposal.'); modal.style.display='none'; });
+});
+</script>
+</body>
+</html>
